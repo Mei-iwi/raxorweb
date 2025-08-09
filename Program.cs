@@ -38,3 +38,10 @@ app.UseAuthorization();
 app.MapRazorPages();
 
 app.Run();
+/*
+    CRUD
+        CREATE, READ, UPDATE, DELETE (CRUD)
+        dotnet add package Microsoft.EntityFrameworkCore.Tools
+        dotnet aspnet-codegenerator razorpage -m razorweb.models.Article -dc razorweb.models.MyBlogContext -outDir Pages/Blog -udl --referenceScriptLibraries
+
+*/
