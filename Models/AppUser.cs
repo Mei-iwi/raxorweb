@@ -6,8 +6,8 @@ namespace razorweb.models
 {
     public class AppUser : IdentityUser
     {
-        // [Column(TypeName = "nvarchar(400)")]
-        // [StringLength(400)]
-        // public string? HomeAddress { get; set; }
+        [Column(TypeName = "nvarchar(400)")]
+        [StringLength(400)]
+        public string? HomeAddress { get; set; }
     }
 }
