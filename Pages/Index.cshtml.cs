@@ -17,6 +17,7 @@ public class IndexModel : PageModel
 
     public void OnGet()
     {
+        
         var posts = (from a in myBlogContext.articles
                      orderby a.Created descending
                      select a).ToList();
