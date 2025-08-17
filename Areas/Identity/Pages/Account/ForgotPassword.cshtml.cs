@@ -33,6 +33,7 @@ namespace ASP_EF.Areas.Identity.Pages.Account
         ///     directly from your code. This API may change or be removed in future releases.
         /// </summary>
         [BindProperty]
+        
         public InputModel Input { get; set; }
 
         /// <summary>
@@ -45,8 +46,8 @@ namespace ASP_EF.Areas.Identity.Pages.Account
             ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
             ///     directly from your code. This API may change or be removed in future releases.
             /// </summary>
-            [Required]
-            [EmailAddress]
+            [Required(ErrorMessage = "Phai nhap {0}")]
+            [EmailAddress(ErrorMessage = "Sai dinh dang email")]
             public string Email { get; set; }
         }
 
@@ -74,7 +75,7 @@ namespace ASP_EF.Areas.Identity.Pages.Account
                 await _emailSender.SendEmailAsync(
                     Input.Email,
                     "Reset Password",
-                    $"Please reset your password by <a href='{HtmlEncoder.Default.Encode(callbackUrl)}'>clicking here</a>.");
+                    $"Please reset your password by <a href='{HtmlEncoder.Default.Encode(callbackUrl)}'>Hay bam vao day de dat lai mat khau</a>.");
 
                 return RedirectToPage("./ForgotPasswordConfirmation");
             }

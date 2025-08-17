@@ -1,7 +1,7 @@
 ﻿@page "/logout"
 @model LogoutModel
 @{
-    ViewData["Title"] = "Log out";
+    ViewData["Title"] = "Dang xuat";
 }
 
 <header>
@@ -11,12 +11,13 @@
         {
             <form class="form-inline" asp-area="Identity" asp-page="/Account/Logout"
                 asp-route-returnUrl="@Url.Page("/", new { area = "" })" method="post">
-                <button type="submit" class="nav-link btn btn-link text-dark">Click here to Logout</button>
+                <button type="submit" class="nav-link text-dark">Bam vao day de dang
+                    xuat</button>
             </form>
         }
         else
         {
-            <p>You have successfully logged out of the application.</p>
+            <p>Ban da dang xuat</p>
         }
     }
 </header>
