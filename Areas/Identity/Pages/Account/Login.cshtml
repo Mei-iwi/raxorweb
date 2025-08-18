@@ -3,13 +3,23 @@
 
 @{
     ViewData["Title"] = "Dang nhap";
+    //this.TempData["ErrorMessage"];
+    //this.TempData.ContainsKey("ErrorMessage");
+    var thongbao = TempData["ErrorMessage"];
 }
 
 <h1>@ViewData["Title"]</h1>
+@if (this.TempData.ContainsKey("ErrorMessage"))
+{
+    <partial name="/Areas/Identity/Pages/Account/_StatusMessage.cshtml" model="thongbao" />
+
+
+}
 <div class="row">
     <div class="col-md-4">
         <section>
             <form id="account" method="post">
+
                 <hr />
                 <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
                 <div class="form-floating mb-3">
@@ -69,7 +79,7 @@
                                 @foreach (var provider in Model.ExternalLogins!)
                                 {
                                     <button type="submit" class="btn btn-primary" name="provider" value="@provider.Name"
-                                        title="Log in using your @provider.DisplayName account">@provider.DisplayName</button>
+                                        title="Su dung  @provider.DisplayName account">@provider.DisplayName</button>
                                 }
                             </p>
                         </div>

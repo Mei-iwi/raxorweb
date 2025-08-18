@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using razorweb.models;
 using Album.Mail;
 using Microsoft.AspNetCore.Identity.UI.Services;
+using System.Configuration;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -62,6 +63,27 @@ builder.Services.ConfigureApplicationCookie((options) =>
     options.LogoutPath = "/logout";
     options.AccessDeniedPath = "/khongduoctruycap.html";
 });
+
+//Cau hinh google
+builder.Services.AddAuthentication().AddCookie()
+.AddGoogle(options =>
+{
+    var gconfig = builder.Configuration.GetSection("Authentication:Google");
+    options.ClientId = gconfig["ClientId"];
+    options.ClientSecret = gconfig["ClientSecret"];
+    //https://localhost:5180/signin-google -> khong tuy  bien
+    options.CallbackPath = "/dang-nhap-tu-google";
+})
+.AddFacebook(options =>
+{
+    var fconfig = builder.Configuration.GetSection("Authentication:Facebook");
+    options.AppId = fconfig["AppId"];
+    options.AppSecret = fconfig["AppSecret"];
+    options.CallbackPath = "/dang-nhap-tu-facebook";
+})
+// .AddTwitter()
+// .AddMicrosoftAccount();
+;
 
 
 //Co su dung them UI
@@ -150,4 +172,15 @@ app.Run();
         dotnet tool install -g dotnet-aspnet-codegenerator
 
         dotnet aspnet-codegenerator identity -dc razorweb.models.MyBlogContext
+
+
+        --google facebook twitter
+        dotnet add package Microsoft.AspNetCore.Authentication.Twitter --version 8.0.8
+        dotnet add package Microsoft.AspNetCore.Authentication.Google --version 8.0.8
+        dotnet add package Microsoft.AspNetCore.Authentication.Facebook --version 8.0.8
+        dotnet add package Microsoft.AspNetCore.Authentication.MicrosoftAccount --version 8.0.8
+
+        CallbackPath:
+        http://localhost:5180/dang-nhap-tu-google
+
 */

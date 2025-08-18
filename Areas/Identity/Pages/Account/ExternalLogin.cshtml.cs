@@ -18,6 +18,7 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.Extensions.Logging;
 using razorweb.models;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace ASP_EF.Areas.Identity.Pages.Account
 {
@@ -99,23 +100,27 @@ namespace ASP_EF.Areas.Identity.Pages.Account
 
         public async Task<IActionResult> OnGetCallbackAsync(string returnUrl = null, string remoteError = null)
         {
+          
+            //return Content("Dung lai o dau");
             returnUrl = returnUrl ?? Url.Content("~/");
             if (remoteError != null)
             {
-                ErrorMessage = $"Error from external provider: {remoteError}";
+                ErrorMessage = $"Loi tu dich vu ngoai: {remoteError}";
                 return RedirectToPage("./Login", new { ReturnUrl = returnUrl });
             }
             var info = await _signInManager.GetExternalLoginInfoAsync();
             if (info == null)
             {
-                ErrorMessage = "Error loading external login information.";
+                ErrorMessage = "Khong lay duoc thong tin tu dich vu ngoai";
                 return RedirectToPage("./Login", new { ReturnUrl = returnUrl });
             }
 
             // Sign in the user with this external login provider if the user already has a login.
             var result = await _signInManager.ExternalLoginSignInAsync(info.LoginProvider, info.ProviderKey, isPersistent: false, bypassTwoFactor: true);
+
             if (result.Succeeded)
             {
+                //Account: LoginProvider
                 _logger.LogInformation("{Name} logged in with {LoginProvider} provider.", info.Principal.Identity.Name, info.LoginProvider);
                 return LocalRedirect(returnUrl);
             }
@@ -125,6 +130,8 @@ namespace ASP_EF.Areas.Identity.Pages.Account
             }
             else
             {
+                //- Co tai khoan, chua lien ket => Lien ket tai khoan voi dich vu ngoai
+                //- Chua co tai khoan => Tao tai khoan, lien ket, dang nhap
                 // If the user does not have an account, then ask the user to create an account.
                 ReturnUrl = returnUrl;
                 ProviderDisplayName = info.ProviderDisplayName;
@@ -152,6 +159,86 @@ namespace ASP_EF.Areas.Identity.Pages.Account
 
             if (ModelState.IsValid)
             {
+
+
+
+                //Input.Email 
+                var resgistedUser = await _userManager.FindByEmailAsync(Input.Email);
+                string externalEmail = null;
+                AppUser externalEmailUser = null;
+                //Claim ~ dac tinh mo ta mot doi tuong
+                if (info.Principal.HasClaim(c => c.Type == ClaimTypes.Email))
+                {
+                    externalEmail = info.Principal.FindFirstValue(ClaimTypes.Email);
+                }
+
+                if (externalEmail != null)
+                {
+                    externalEmailUser = await _userManager.FindByEmailAsync(Input.Email);
+                }
+
+
+
+                if (resgistedUser != null && externalEmailUser != null)
+                {
+                    //externalEmail == Input.Email
+                    if (resgistedUser.Id == externalEmailUser.Id)
+                    {
+                        //Lien ket tai khoan, dang nhap
+                        var resultLink = await _userManager.AddLoginAsync(resgistedUser, info);
+                        if (resultLink.Succeeded)
+                        {
+                            await _signInManager.SignInAsync(resgistedUser, isPersistent: false);
+                            return LocalRedirect(returnUrl);
+                        }
+                    }
+                    else
+                    {
+                        //resgistedUser = externalEmail (externalEmail != Input.Email)
+                        /**
+                        info => user1 (mail1@abc.com)
+                            => user2 (mail2@abc.com)
+                        
+                        */
+                        ModelState.AddModelError(string.Empty, "Khong lien ket duoc tai khoan, hay su dung email khac");
+                        return Page();
+                    }
+                }
+
+
+                if (externalEmailUser != null && resgistedUser == null)
+                {
+                     ModelState.AddModelError(string.Empty, "Khong ho tro tao tai khoan moi - co email khac email tu dich vu ngoai");
+                        return Page();
+                }
+
+
+                if (externalEmailUser == null && externalEmail == Input.Email)
+                {
+                    //Chua co account -> Tao  Account,, Lien ket, dang nhap
+                    var newUser = new AppUser()
+                    {
+                        UserName = externalEmail,
+                        Email = externalEmail
+                    };
+                    var resultNewUser =  await _userManager.CreateAsync(newUser);
+                    if (resultNewUser.Succeeded)
+                    {
+                        await _userManager.AddLoginAsync(newUser, info);
+                        var code = await _userManager.GenerateEmailConfirmationTokenAsync(newUser);
+                        await _userManager.ConfirmEmailAsync(newUser, code);
+                        await _signInManager.SignInAsync(newUser, isPersistent: false);
+                        return LocalRedirect(returnUrl);
+                    }
+                    else
+                    {
+                    ModelState.AddModelError(string.Empty, "Khong tao duoc tai khoan moi");
+                        return Page();
+                   }
+                }
+
+
+           
                 var user = CreateUser();
 
                 await _userStore.SetUserNameAsync(user, Input.Email, CancellationToken.None);
